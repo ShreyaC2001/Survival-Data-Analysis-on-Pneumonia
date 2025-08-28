@@ -1,0 +1,953 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+%
+\documentclass[
+  11pt,
+]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\usepackage[left=1.25cm, right=1.25cm, top=1.75cm,
+bottom=1.75cm]{geometry}
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\def\maxheight{\ifdim\Gin@nat@height>\textheight\textheight\else\Gin@nat@height\fi}
+\makeatother
+% Scale images if necessary, so that they will not overflow the page
+% margins by default, and it is still possible to overwrite the defaults
+% using explicit options in \includegraphics[width, height, ...]{}
+\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
+% Set default figure placement to htbp
+\makeatletter
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{5}
+\usepackage{titling}
+\usepackage{amsmath}
+\usepackage{setspace}
+\usepackage{xcolor}
+\usepackage{derivative}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{amssymb}
+\usepackage{float}
+\usepackage{soul}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhead[R]{Survival Analysis of Pneumonia in Children}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{wrapfig}
+\usepackage{float}
+\usepackage{colortbl}
+\usepackage{pdflscape}
+\usepackage{tabu}
+\usepackage{threeparttable}
+\usepackage{threeparttablex}
+\usepackage[normalem]{ulem}
+\usepackage{makecell}
+\usepackage{xcolor}
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\IfFileExists{bookmark.sty}{\usepackage{bookmark}}{\usepackage{hyperref}}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Survival Data Analysis : A Case Study of Hospitalization due to Pneumonia in Children},
+  colorlinks=true,
+  linkcolor={Maroon},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={blue},
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Survival Data Analysis : A Case Study of Hospitalization due to
+Pneumonia in Children}
+\usepackage{etoolbox}
+\makeatletter
+\providecommand{\subtitle}[1]{% add subtitle to \maketitle
+  \apptocmd{\@title}{\par {\large #1 \par}}{}{}
+}
+\makeatother
+\subtitle{Under the Supervision of Prof.~Sandip Barui}
+\author{Rhitankar Bandyopadhyay (MD2313)\\
+Shreya Chatterjee (MD2317)\\
+Subhrangsu Bhunia (MD2324)}
+\date{May 02, 2025}
+
+\begin{document}
+\maketitle
+
+\pagenumbering{gobble}
+
+\newpage
+
+\setcounter{tocdepth}{4}
+\tableofcontents
+
+\newpage
+\pagenumbering{arabic} 
+\setcounter{page}{1}
+
+\newpage
+
+\hypertarget{introduction}{%
+\section{Introduction}\label{introduction}}
+
+Pneumonia is a major health concern for children globally, ranking as a
+leading cause of hospitalization and death, especially in low-income and
+middle-income countries. This report examines the time to
+hospitalization for pneumonia in children through a survival data
+analysis, utilizing the \texttt{pneumon} dataset from the
+\texttt{KMsurv} package in R. The dataset, sourced from Klein and
+Moeschberger's \textbf{Survival Analysis Techniques for Censored and
+Truncated Data (1997)} and the \textbf{National Longitudinal Survey of
+Youth Handbook (The Ohio State University, 1995)}, offers a robust
+foundation for studying this critical pediatric issue.
+
+The \texttt{pneumon} dataset contains essential variables, including the
+age at hospitalization, hospitalization status and various crucial
+covariates. The primary goal of this project is to model the time to
+hospitalization, estimate survival probabilities and identify key
+predictors affecting the outcome.
+
+This study employs both non-parametric methods like the Kaplan-Meier
+estimator and parametric approaches such as Accelerated Failure Time
+(AFT) models, to explore survival patterns and the effects of
+covariates. The results aim to shed light on risk factors and inform
+strategies to reduce pneumonia's impact on children. The report proceeds
+with an exploratory data analysis, followed by survival modeling and
+concludes with a discussion of findings and their implications for
+public health.
+
+\hypertarget{key-research-queries}{%
+\section{Key research queries}\label{key-research-queries}}
+
+The project endeavours to explore crucial factors influencing the time
+to hospitalization for pneumonia in children. A few research questions
+could be framed as follows.
+
+\begin{enumerate}
+        \renewcommand{\labelenumi}{\roman{enumi}.}
+        \item What is the overall survival probability time to hospitalization for children, suspected to be affected due to pneumonia?
+        \item Does a child's weight at the time of birth affect his/her survival probability at early ages?
+        \item How does a mother's age and weaning month influence her child's time to hospitalization?
+        \item Can survival function be modeled parametrically and which distribution fits the best?
+        \item Are there significant differences in survival curves across groups defined by birthweight, mother's age and weaning month?
+\end{enumerate}
+
+\hypertarget{about-the-dataset-pneumon}{%
+\section{\texorpdfstring{About the dataset
+\texttt{pneumon}}{About the dataset pneumon}}\label{about-the-dataset-pneumon}}
+
+\hypertarget{description-of-the-data}{%
+\subsection{Description of the data}\label{description-of-the-data}}
+
+The original dataset \texttt{pneumon} obtained from R package
+\texttt{KMsurv} comprises of 3470 observations and 15 columns out of
+which the following variables have been considered for extensive study
+in this project.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{agepn}: Time to event data denoting age (in months) at
+  hospitalization for pneumonia.
+\item
+  \textbf{hospital}: Censoring indicator for hospitalization (1 =
+  hospitalized, 0 = not hospitalized)
+\item
+  \textbf{mthage}: Age of the mother at the time of child's birth (in
+  years)
+\item
+  \textbf{bweight}: Weight of the child at the time of birth
+  (\textgreater5.5 lbs; 1 = yes, 0 = no).
+\item
+  \textbf{wmonth}: Age of the child when he/she was weaned from
+  breastfeeding (in months)
+\end{itemize}
+
+A glimpse of the first few rows of the dataset is as follows.
+
+\begin{longtable}[]{@{}rrrrr@{}}
+\caption{First Few Rows of Dataset}\tabularnewline
+\toprule\noalign{}
+agepn & hospital & mthage & bweight & wmonth \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+agepn & hospital & mthage & bweight & wmonth \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & 0 & 22 & 1 & 1 \\
+12 & 0 & 20 & 0 & 2 \\
+3 & 0 & 24 & 0 & 1 \\
+2 & 0 & 22 & 0 & 0 \\
+4 & 0 & 21 & 1 & 0 \\
+\end{longtable}
+
+\hypertarget{preprocessing-the-data}{%
+\subsection{Preprocessing the data}\label{preprocessing-the-data}}
+
+The dataset was initially reduced only to the variables of interest,
+with \texttt{bweight}, originally a categorical variable, converted to a
+factor. Rows with missing values were removed, resulting in a clean
+dataset \texttt{pneumon\_clean}.
+
+\hypertarget{kaplan-meier-survival-estimates}{%
+\section{Kaplan-Meier Survival
+Estimates}\label{kaplan-meier-survival-estimates}}
+
+\hypertarget{overall-survival-rates}{%
+\subsection{Overall survival rates}\label{overall-survival-rates}}
+
+\begin{figure}[H]
+
+{\centering \includegraphics{Pneumonia_report_files/figure-latex/unnamed-chunk-3-1} 
+
+}
+
+\caption{Overall Survival Rate}\label{fig:unnamed-chunk-3}
+\end{figure}
+
+The overall Kaplan-Meier curve shows high survival probabilities
+(\textgreater0.95), reflecting that most children are not hospitalized
+within the first 12 months from their birth.
+
+\begin{longtable}[]{@{}rrrrrrr@{}}
+\caption{Kaplan-Meier estimates at selected time points}\tabularnewline
+\toprule\noalign{}
+time & n.risk & n.event & survival & std.err & lower & upper \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+time & n.risk & n.event & survival & std.err & lower & upper \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & 3470 & 0 & 1.0000 & 0.0000 & 1.0000 & 1.0000 \\
+1 & 3389 & 5 & 0.9985 & 0.0007 & 0.9972 & 0.9998 \\
+2 & 3044 & 4 & 0.9972 & 0.0009 & 0.9954 & 0.9990 \\
+3 & 2784 & 7 & 0.9947 & 0.0013 & 0.9921 & 0.9973 \\
+4 & 2559 & 6 & 0.9924 & 0.0016 & 0.9892 & 0.9956 \\
+5 & 2363 & 0 & 0.9924 & 0.0016 & 0.9892 & 0.9956 \\
+6 & 2229 & 2 & 0.9915 & 0.0017 & 0.9881 & 0.9949 \\
+7 & 2062 & 1 & 0.9910 & 0.0018 & 0.9875 & 0.9946 \\
+8 & 1956 & 2 & 0.9900 & 0.0019 & 0.9862 & 0.9938 \\
+9 & 1847 & 1 & 0.9895 & 0.0020 & 0.9855 & 0.9934 \\
+10 & 1750 & 4 & 0.9872 & 0.0023 & 0.9827 & 0.9917 \\
+11 & 1685 & 1 & 0.9866 & 0.0024 & 0.9820 & 0.9913 \\
+12 & 1622 & 40 & 0.9623 & 0.0045 & 0.9536 & 0.9710 \\
+\end{longtable}
+
+\hypertarget{survival-rates-by-birthweight-bweight}{%
+\subsection{\texorpdfstring{Survival rates by birthweight
+(\texttt{bweight})}{Survival rates by birthweight (bweight)}}\label{survival-rates-by-birthweight-bweight}}
+
+\begin{figure}[H]
+
+{\centering \includegraphics{Pneumonia_report_files/figure-latex/unnamed-chunk-5-1} 
+
+}
+
+\caption{Survival Rate by Birthweights}\label{fig:unnamed-chunk-5}
+\end{figure}
+
+The survival curves show a potential difference between low and Normal
+birthweight groups, suggesting children with normal birthweights being
+possibly associated with higher survival probabilities.
+
+\hypertarget{survival-rates-by-mothers-age-mthage}{%
+\subsection{\texorpdfstring{Survival rates by mother's age
+(\texttt{mthage})}{Survival rates by mother's age (mthage)}}\label{survival-rates-by-mothers-age-mthage}}
+
+Mothers' ages in the dataset have been categorized into 4 quartiles
+(Q1-Q4) for better understanding of it's effect on a child's health.
+
+\begin{figure}[H]
+
+{\centering \includegraphics{Pneumonia_report_files/figure-latex/unnamed-chunk-6-1} 
+
+}
+
+\caption{Survival Rate by Mother's Ages}\label{fig:unnamed-chunk-6}
+\end{figure}
+
+Differences across groups are quite subtle and requires statistical
+testing to infer their effects on a child's hospitalization due to
+suspected pneumonia.
+
+\hypertarget{survival-rates-by-month-of-weaning-wmonth}{%
+\subsection{\texorpdfstring{Survival rates by month of weaning
+(\texttt{wmonth})}{Survival rates by month of weaning (wmonth)}}\label{survival-rates-by-month-of-weaning-wmonth}}
+
+Weaning months of children in the dataset have been divided into 4
+quartiles (Q1-Q4).
+
+\begin{figure}[H]
+
+{\centering \includegraphics{Pneumonia_report_files/figure-latex/unnamed-chunk-7-1} 
+
+}
+
+\caption{Survival Rate by Weaning Months}\label{fig:unnamed-chunk-7}
+\end{figure}
+
+Although visual inspection hints at varying survival patterns, like
+\texttt{mthage}, this also requires validation through statistical
+testing to infer it's effects on a child's hospitalization.
+
+The median survival time was not reached within 12 months, indicating
+that more than \(50 \%\) of children did not experience hospitalization.
+The restricted mean survival time up to 12 months was approximately
+\(11.91187\) months, representing the average time children remained
+free from hospitalization.
+
+\hypertarget{crude-hazard-and-nelson-aalen-cumulative-hazard-estimates}{%
+\section{Crude Hazard and Nelson-Aalen Cumulative Hazard
+estimates}\label{crude-hazard-and-nelson-aalen-cumulative-hazard-estimates}}
+
+\hypertarget{overall-cumulative-hazard-estimate}{%
+\subsection{Overall cumulative hazard
+estimate}\label{overall-cumulative-hazard-estimate}}
+
+\begin{figure}[H]
+
+{\centering \includegraphics{Pneumonia_report_files/figure-latex/unnamed-chunk-9-1} 
+
+}
+
+\caption{Overall Cumulative Hazard and Crude Hazard Rate Estimate}\label{fig:unnamed-chunk-9}
+\end{figure}
+
+The cumulative hazard increases gradually to about 0.03 by 12 months,
+indicating a low but steadily rising risk of hospitalization over time.
+The crude hazard shows sporadic sharp peaks up to 0.015, suggesting
+brief acute risk periods, particularly around 3, 6 and 9 months,
+possibly reflecting seasonal or developmental risk factors. These
+patterns may correspond to common childhood illnesses or environmental
+triggers that peak at specific times, though the overall risk remains
+relatively modest across the population.
+
+\hypertarget{cumulative-hazard-by-birthweight-bweight}{%
+\subsection{\texorpdfstring{Cumulative hazard by birthweight
+(\texttt{bweight})}{Cumulative hazard by birthweight (bweight)}}\label{cumulative-hazard-by-birthweight-bweight}}
+
+\begin{figure}[H]
+
+{\centering \includegraphics{Pneumonia_report_files/figure-latex/unnamed-chunk-11-1} 
+
+}
+
+\caption{Cumulative Hazard and Crude Hazard Rate Estimate by Birth Weight}\label{fig:unnamed-chunk-11}
+\end{figure}
+
+Low birthweight exhibits a higher cumulative hazard (up to 0.04) and a
+crude hazard peak (around 0.02) compared to normal birthweight (0.03 and
+0.01), especially in the first 3-6 months. This indicates that low
+birthweight infants face a significantly elevated risk of
+hospitalization early on, with the risk gap narrowing slightly over
+time. The heightened vulnerability in early months could be linked to
+underdeveloped immune systems or other complications associated with low
+birthweight, emphasizing the need for targeted medical support in this
+group.
+
+\hypertarget{cumulative-hazard-by-mothers-age-mthage}{%
+\subsection{\texorpdfstring{Cumulative hazard by mother's age
+(\texttt{mthage})}{Cumulative hazard by mother's age (mthage)}}\label{cumulative-hazard-by-mothers-age-mthage}}
+
+\begin{figure}[H]
+
+{\centering \includegraphics{Pneumonia_report_files/figure-latex/unnamed-chunk-13-1} 
+
+}
+
+\caption{Cumulative Hazard and Crude Hazard Rate Estimate by Mother's Age}\label{fig:unnamed-chunk-13}
+\end{figure}
+
+Older maternal age (Q4) shows the highest cumulative hazard (up to 0.04)
+and crude hazard peak (around 0.025) in the first 2-3 years, compared to
+younger age groups (Q1-Q3, 0.02-0.03). This suggests that children of
+older mothers may experience higher hospitalization risk, potentially
+due to age-related health or socioeconomic factors, with the risk
+stabilizing after 3 years. These differences might reflect variations in
+maternal health conditions or caregiving resources, which could
+influence child outcomes more prominently in early childhood.
+
+\hypertarget{cumulative-hazard-by-weaning-month-wmonth}{%
+\subsection{\texorpdfstring{Cumulative hazard by weaning month
+(\texttt{wmonth})}{Cumulative hazard by weaning month (wmonth)}}\label{cumulative-hazard-by-weaning-month-wmonth}}
+
+\begin{figure}[H]
+
+{\centering \includegraphics{Pneumonia_report_files/figure-latex/unnamed-chunk-15-1} 
+
+}
+
+\caption{Cumulative Hazard and Crude Hazard Rate Estimate by Weaning Month}\label{fig:unnamed-chunk-15}
+\end{figure}
+
+Early weaning (Q1) has the highest cumulative hazard (up to 0.03) and a
+crude hazard peak (around 0.035) shortly after weaning, with risks
+decreasing for later weaning groups (Q2-Q4). This indicates that early
+weaning significantly increases the risk of hospitalization,
+particularly in the months immediately following weaning, highlighting
+the protective effect of delayed weaning. The elevated risk may stem
+from reduced immunity or nutritional deficits in early-weaned infants,
+underscoring the importance of breastfeeding duration in early health
+outcomes.
+
+\hypertarget{testing-of-hypotheses}{%
+\section{Testing of hypotheses}\label{testing-of-hypotheses}}
+
+The following three tests primarily compare the survival curves:
+
+\begin{enumerate}
+        \renewcommand{\labelenumi}{\roman{enumi}.}
+        \item \textbf{Log-rank test}: Equal weights are used across all the event times, i.e. $W_j = 1 \ \ \forall j$ ($\rho = 0$). This is also called the Mantel-Haenzsel test.
+        \item \textbf{Generalized Gehan's test}: Weights proportional to the number of individuals at risk are considered, i.e. $W_j = Y(t_j) \ \ \forall j$, emphasizing early differences ($\rho = 1$). This is a generalised version of the generalised Mann-Whiteney test.
+        \item \textbf{Generalized Tarone-Ware test}: Weights are taken to be the square root of the number of individuals at risk, i.e. $W_j = \sqrt{Y(t_j)} \ \ \forall j$, as a compromise between the above two tests ($\rho = 0.5$). This test generally provides more consistent and precise estimates.
+\end{enumerate}
+
+To understand which of the selected covariates play a significant role
+in hospitalization of children due to pneumonia at an early age,
+log-rank test, generalized Gehan's test and generalized Taron-Ware test
+are performed on the dataset. In each of the tests, our null hypothesis
+\(H_0\) denotes that the corresponding covariate does not have a
+significant effect on our time-to-event data `hospitalization'.
+
+\begin{table}[H]
+\centering
+\caption{\label{tab:unnamed-chunk-16}Testing Significance of Group Effects for Different Covariates}
+\centering
+\begin{tabular}[t]{lrlrlrl}
+\toprule
+\multicolumn{1}{c}{Covariates} & \multicolumn{2}{c}{Log-rank test} & \multicolumn{2}{c}{Generalized Gehan's test} & \multicolumn{2}{c}{Generalized Tarone-Ware test} \\
+\cmidrule(l{3pt}r{3pt}){1-1} \cmidrule(l{3pt}r{3pt}){2-3} \cmidrule(l{3pt}r{3pt}){4-5} \cmidrule(l{3pt}r{3pt}){6-7}
+  & Test statistic & p value & Test statistic & p value & Test statistic & p value\\
+\midrule
+bweight & 2.110 & 0.02 & 2.0900 & 0.03 & 2.1000 & 0.02\\
+\cmidrule{1-7}
+mthage & 0.081 & 0.1 & 0.0842 & 0.1 & 0.0826 & 0.098\\
+\cmidrule{1-7}
+wmonth & 3.785 & 0.005 & 3.7220 & 0.005 & 3.7530 & 0.004\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+From the results of the tests, it can be observed that birthweight
+(\texttt{bweight}) has a statistically significant impact on the risk of
+early hospitalization due to pneumonia. All three tests yield p-values
+less than \(0.05\), consistently suggesting that children with different
+birthweight categories experience significantly different
+time-to-hospitalization patterns. This indicates that birthweight is an
+important risk factor.
+
+Mother's age (\texttt{mthage}) does not show a significant effect on
+hospitalization at an early age. The p-values corresponding to all 3
+tests are above \(0.05\), implying that variations in maternal age may
+not be associated with a statistically significant difference in
+hospitalization risk in this dataset.
+
+Weaning month (\texttt{wmonth}) shows the strongest and most
+statistically significant effect across all tests (p \textless{}
+\(0.005\) in all cases). Early or delayed weaning may influence a
+child's immune development, nutritional status or exposure to
+environmental pathogens, all of which can affect susceptibility to
+infections. Therefore, weaning month is an important factor to monitor
+in early childhood health planning.
+
+\newpage
+
+\hypertarget{cox-proportional-hazards-model}{%
+\section{Cox Proportional Hazards
+Model}\label{cox-proportional-hazards-model}}
+
+\begin{center}
+Table 4: Estimated coefficients according to Cox PH model
+\end{center}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1447}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1711}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1447}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1316}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1184}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.2895}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Covariate
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Coefficient
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+exp(coef)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+SE(coef)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+p value
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+95\% CI for exp(coef)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+mthage & 0.004 & 1.004 & 0.046 & 0.932 & {[}0.917, 1.100{]} \\
+bweight & 0.403 & 1.496 & 0.241 & 0.094 & {[}0.933, 2.398{]} \\
+wmonth & -0.229 & 0.796 & 0.081 & 0.005 & {[}0.678, 0.933{]} \\
+\end{longtable}
+
+Here, `Coefficient' denotes the log hazard ratio. A positive coefficient
+implies an increase in hazard rate as an effect of \texttt{mthage} and
+\texttt{bweight} whereas a negative effect due to \texttt{wmonth}.
+`exp(coef)' denotes the hazard ratio. The hazard ratio for weaning month
+(\(= 0.796\)) is less than \(1\) which implies each additional month of
+weaning reduces the hazard of hospitalization by approximately \(20\)\%.
+
+The Cox Proportional Hazards model indicates that weaning month
+(\texttt{wmonth}) significantly affects the risk of hospitalization (p =
+\(0.00495\)), while birthweight shows a marginal effect (p = \(0.094\))
+and mother's age is not significant (p = \(0.932\)). The proportional
+hazards assumption is reasonably met (GLOBAL p = \(0.370\)), though
+\texttt{wmonth} shows a mild deviation (p = \(0.083\)). Given this, the
+Cox's PH model is acceptable but exploring Accelerated Failure Time
+(AFT) models may provide more robust inference, especially for the
+covariate \texttt{wmonth}.
+
+\hypertarget{breslows-baseline-cumulative-hazard}{%
+\subsection{Breslow's Baseline Cumulative
+Hazard}\label{breslows-baseline-cumulative-hazard}}
+
+Initially, the cumulative hazard increases slowly, reaching
+approximately \(0.01\). The step-like pattern reflects discrete event
+times, typical of the Breslow estimator, which handles tied events in
+survival data. During the period of around \(7.5-10\) months, a more
+pronounced increase occurs, with the hazard doubling to around \(0.02\).
+This suggests a gradual escalation in the baseline risk of the event
+(e.g., failure, death or hospitalization). For the final few months, a
+sharp vertical rise to \(0.03\) indicates a significant spike in the
+hazard. This could reflect a cluster of events or a reduced number of
+subjects at risk, amplifying the hazard estimate.
+
+\begin{figure}[H]
+
+{\centering \includegraphics{Pneumonia_report_files/figure-latex/unnamed-chunk-17-1} 
+
+}
+
+\caption{Breslow's Baseline Cumulative Hazard}\label{fig:unnamed-chunk-17}
+\end{figure}
+
+The plot suggests the occurance of a high number of events late in the
+timeline. However, a maximum cumulative hazard of \(0.03\) over \(12\)
+months suggests a relatively low event rate across the study, which
+could indicate a low-risk population or significant censoring.
+
+\hypertarget{cox-snell-residual}{%
+\subsection{Cox-Snell Residual}\label{cox-snell-residual}}
+
+Notice that in the Cox-Snell residual plot, initially the green curve
+follows the red line closely, indicating that the cumulative hazard
+matches the Cox-Snell residuals well in this range. Around \(0.5\), a
+brief flattening suggests a pause in hazard accumulation, possibly due
+to censoring or fewer events and finally, the curve deviates upward
+significantly, reaching \(0.15\), well above the red line's expected
+value of \(0.075\).
+
+\begin{figure}[H]
+
+{\centering \includegraphics{Pneumonia_report_files/figure-latex/unnamed-chunk-18-1} 
+
+}
+
+\caption{Plot of Cox-Snell Residual vs Kaplan-Meier Estimate of Cumulative Hazard}\label{fig:unnamed-chunk-18}
+\end{figure}
+
+The alignment with the \(45\)-degree line up to \(0.05\) suggests that
+the Cox model accurately predicts the hazard for most of the data in
+this range, supporting the model's validity for lower residual values.
+However, the model may underestimate the hazard for a subset of
+observations with higher residuals. Sharp increases in both plots
+(Breslow at \(10\)+ months, Cox-Snell at residuals \(> 0.05\)) suggest a
+common issue: the Cox model may not fully account for late events or
+high-risk subgroups.
+
+\hypertarget{accelerated-failure-time-aft-models}{%
+\section{Accelerated Failure Time (AFT)
+Models}\label{accelerated-failure-time-aft-models}}
+
+\hypertarget{aft-model-weibull-distribution}{%
+\subsection{AFT model: Weibull
+distribution}\label{aft-model-weibull-distribution}}
+
+The model outputs estimated survival probabilities at different time
+points (1 to 12 months) for a specific set of covariate values:
+
+\begin{verbatim}
+mthage=21.600767187961, bweight=0.362053703157274, wmonth=1.94688698731189
+\end{verbatim}
+
+\newpage
+\begin{center}
+Table 5: Estimated survival probabilities according to Weibull AFT model
+\end{center}
+
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Time (in months) & Survival probability & 95\% C.I \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & 0.9999 & {[}0.9996, 0.99995{]} \\
+2 & 0.9994 & {[}0.9986, 0.9997{]} \\
+3 & 0.9985 & {[}0.9971, 0.9992{]} \\
+4 & 0.9972 & {[}0.9951, 0.9983{]} \\
+5 & 0.9955 & {[}0.9927, 0.9971{]} \\
+6 & 0.9933 & {[}0.9897, 0.9955{]} \\
+7 & 0.9907 & {[}0.9860, 0.9935{]} \\
+8 & 0.9876 & {[}0.9820, 0.9911{]} \\
+9 & 0.9841 & {[}0.9771, 0.9884{]} \\
+10 & 0.9801 & {[}0.9718, 0.9853{]} \\
+11 & 0.9756 & {[}0.9653, 0.9819{]} \\
+12 & 0.9706 & {[}0.9579, 0.9782{]} \\
+\end{longtable}
+
+This model is appropriate when the proportional hazards assumption from
+the Cox model is questionable. The smooth and interpretable
+time-dependent survival estimates suggest that this AFT model provides a
+useful alternative for inference, especially given the mild violation of
+PH assumption seen in the Cox model (notably for \texttt{wmonth}). Note
+that the confidence intervals narrow slightly over time, still
+indicating reliable estimates.
+
+\hypertarget{aft-model-lognormal-distribution}{%
+\subsection{AFT model: Lognormal
+distribution}\label{aft-model-lognormal-distribution}}
+
+\begin{verbatim}
+mthage=21.6406340057637, bweight=0.359654178674352, wmonth=1.92564841498559 
+\end{verbatim}
+
+\begin{center}
+Table 6: Estimated survival probabilities according to Log-normal AFT model
+\end{center}
+
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Time (in months) & Survival probability & 95\% C.I \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0.001 & 1.0000 & {[}1.0000, 1.0000{]} \\
+1.000 & 0.9999 & {[}0.9996, 0.99997{]} \\
+2.000 & 0.9993 & {[}0.9984, 0.9997{]} \\
+3.000 & 0.9981 & {[}0.9964, 0.9989{]} \\
+4.000 & 0.9963 & {[}0.9939, 0.9976{]} \\
+5.000 & 0.9941 & {[}0.9909, 0.9959{]} \\
+6.000 & 0.9915 & {[}0.9873, 0.9939{]} \\
+7.000 & 0.9885 & {[}0.9833, 0.9916{]} \\
+8.000 & 0.9852 & {[}0.9786, 0.9890{]} \\
+9.000 & 0.9817 & {[}0.9740, 0.9862{]} \\
+10.000 & 0.9779 & {[}0.9688, 0.9832{]} \\
+11.000 & 0.9740 & {[}0.9639, 0.9801{]} \\
+12.000 & 0.9700 & {[}0.9584, 0.9769{]} \\
+\end{longtable}
+
+The log-normal AFT model shows a gradual decline in survival probability
+over time for the given covariate values (\texttt{mthage} = 21.64,
+\texttt{bweight1} = 0.36, \texttt{wmonth} = 1.93). The survival
+probability remains above 0.97 even after 12 months, indicating a
+generally low risk of hospitalization within the first year for an
+infant with these characteristics. Similar to the Weibull AFT model,
+narrow confidence intervals suggest reasonably precise estimates. This
+model provides a good alternative to the Cox model, particularly when
+the proportional hazards assumption is questionable.
+
+\hypertarget{aft-model-log-logistic-distribution}{%
+\subsection{AFT model: Log-logistic
+distribution}\label{aft-model-log-logistic-distribution}}
+
+\begin{verbatim}
+mthage=21.600767187961,bweight=0.362053703157274,wmonth=1.94688698731189 
+\end{verbatim}
+
+\begin{center}
+Table 7: Estimated survival probabilities according to Log-logistic AFT model
+\end{center}
+
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+Time (in months) & Survival probability & 95\% C.I LCL & 95\% C.I UCL \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & 0.9998592 & 0.9995750 & 0.9999547 \\
+2 & 0.9993713 & 0.9985746 & 0.9997262 \\
+3 & 0.9984920 & 0.9970669 & 0.9992396 \\
+4 & 0.9971966 & 0.9951049 & 0.9984078 \\
+5 & 0.9954685 & 0.9926949 & 0.9972128 \\
+6 & 0.9932964 & 0.9897360 & 0.9955735 \\
+7 & 0.9906728 & 0.9861156 & 0.9936337 \\
+8 & 0.9875935 & 0.9823209 & 0.9913663 \\
+9 & 0.9840570 & 0.9773405 & 0.9886992 \\
+10 & 0.9800643 & 0.9714574 & 0.9856853 \\
+11 & 0.9756186 & 0.9651273 & 0.9825585 \\
+12 & 0.9707254 & 0.9581800 & 0.9790844 \\
+\end{longtable}
+
+The log-logistic AFT model also shows a gradual decline in survival
+probability over time for the given covariate values (\texttt{mthage} =
+21.64, \texttt{bweight1} = 0.36, \texttt{wmonth} = 1.93). Here also the
+survival probability remains above 0.97 even after 12 months, indicating
+a generally low risk of hospitalization within the first year for an
+infant with these characteristics.
+
+\begin{center}
+Table 8: Comparison of AIC for Above Three AFT models
+\end{center}
+
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+Model & AIC \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Weibull distribution & 956.7213 \\
+Log-normal distribution & 974.5789 \\
+Log-logistic distribution & 958.0659 \\
+\end{longtable}
+
+The Weibull AFT model has a lower AIC (\(956.72\)) compared to the
+Log-normal model (\(974.58\)), indicating a better fit to the data among
+the two. Log-logistic AFT model is marginally better fit than log-normal
+but worse than Weibull AFT model. Therefore, the Weibull model is
+preferred based on the model selection criterion AIC.
+
+We now include all these 3 distributional assumptions for a comparison
+with Kaplan-Meier estimates.
+
+\hypertarget{comparison-km-estimates-vs-parametric-model-fits}{%
+\subsection{Comparison : KM estimates vs parametric model
+fits}\label{comparison-km-estimates-vs-parametric-model-fits}}
+
+\begin{center}\includegraphics{Pneumonia_report_files/figure-latex/unnamed-chunk-22-1} \end{center}
+
+The Weibull AFT model provides a slightly better fit to the Kaplan-Meier
+survival estimate than the log-normal and log-logistic AFT models over
+the 12-month period, particularly after the first 6 months. All of the 3
+parametric models align well with the Kaplan-Meier curve in the early
+stages (0-6 months), but the log-normal and log-logistic models
+underestimate survival probability more significantly at later times,
+showing a steeper decline. The Weibull model, while still diverging
+slightly, offers a closer approximation to the observed data, making it
+a more suitable parametric choice for this dataset. However, none of the
+models fully capture the stepwise pattern of the Kaplan-Meier estimate
+due to their parametric nature.
+
+The following Q-Q plots justify the potential misfits of all 3 of
+Weibull, lognormal and log-logistic distributions to our data.
+
+\begin{center}\includegraphics{Pneumonia_report_files/figure-latex/unnamed-chunk-23-1} \end{center}
+
+\hypertarget{estimation-of-beta-in-aft-models}{%
+\section{\texorpdfstring{Estimation of \(\beta\) in AFT
+models}{Estimation of \textbackslash beta in AFT models}}\label{estimation-of-beta-in-aft-models}}
+
+The Weibull AFT model was fitted using \texttt{survreg} to estimate the
+effects of covariates on the time to hospitalization. The model is
+statistically significant compared to the intercept-only model (Chi
+square = \(20.9\), p = \(0.00011\)).
+
+\begin{center}
+Table 9: Results corresponding to the covariates in Weibull AFT model
+\end{center}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1944}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1944}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2222}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1944}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1944}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Covariate
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Coefficient
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Acceleration factor
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+p value
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Decision
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{mthage} & -0.0022 & 0.9978 & 0.92 & not significant \\
+\texttt{bweight} & -0.1890 & 0.8278 & 0.095 & marginally significant \\
+\texttt{wmonth} & 0.1056 & 1.1113 & 0.007 & significant \\
+\end{longtable}
+
+Weaning month significantly delays hospitalization (p = \(0.007\)),
+increasing the survival time by close to \(11 \%\) per month.
+Birthweight shows a marginal protective effect (p = \(0.095\)), while
+mother's age has no significant impact. Rank-based AFT models were then
+estimated using Gehan and logrank weights as semi-parametric
+alternatives.
+
+\begin{center}
+Table 10: Estimated coefficients using weights of Gehan's test
+\end{center}
+
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+Covariate & Estimated coefficients \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{mthage} & -0.002 \\
+\texttt{bweight} & -0.066 \\
+\texttt{wmonth} & 0.112 \\
+\end{longtable}
+
+The coefficients' signs align with the Weibull model (negative for
+\texttt{mthage} and \texttt{bweight} whereas positive for
+\texttt{wmonth}), suggesting consistency. Without significance testing,
+these results support the Weibull findings but lack precision. The
+rank-based AFT model with logrank weights yields the following results.
+
+\begin{center}
+Table 11: Estimated coefficients using weights of log-rank test
+\end{center}
+
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+Covariate & Estimated coefficients \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{mthage} & -0.173 \\
+\texttt{bweight} & -7.732 \\
+\texttt{wmonth} & 193.77 \\
+\end{longtable}
+
+The coefficients are much larger than those in the Weibull and Gehan
+models, indicating potential instability or inappropriateness of logrank
+weights for this dataset. These extreme values might occur due to high
+censoring or data distribution issues.
+
+\hypertarget{conclusion}{%
+\section{Conclusion}\label{conclusion}}
+
+This survival analysis of the \texttt{pneumon} dataset investigated the
+time to hospitalization for pneumonia in children, leveraging both
+non-parametric and parametric methods to uncover key risk factors and
+model performance. The study revealed that weaning month and birthweight
+significantly influence hospitalization risk, while mother's age has a
+negligible effect. Kaplan-Meier estimates demonstrated high survival
+probabilities (\(>0.95\)) within the first \(12\) months from a child's
+birth, with no median survival time reached, indicating most children
+avoided hospitalization during this period. Statistical tests (log-rank,
+Gehan's, and Tarone-Ware) confirmed the significant impact of
+birthweight (p \(< 0.05\)) and weaning month (p \textless{} \(0.005\)),
+with low birthweight and early weaning linked to increased risk.
+
+The Cox Proportional Hazards model highlighted weaning month as a key
+predictor (p \(= 0.005\)), reducing the hazard by approximately
+\(20 \%\) per additional month, while birthweight showed marginal
+significance (p = \(0.094\)). The Weibull AFT model, with the lowest AIC
+(\(956.72\)), outperformed log-normal and log-logistic alternatives,
+estimating an \(11 \%\) increase in survival time per weaning month (p =
+\(0.007\)). However, parametric models struggled to fully replicate the
+stepwise Kaplan-Meier patterns, as seen in Q-Q plot deviations,
+suggesting limitations in capturing the data's complexity.
+
+Breslow's cumulative hazard plot indicated a sharp risk increase after
+the first \(10\) months, possibly due to event clustering, while
+Cox-Snell residuals suggested the Cox model underestimates late-event
+hazards. These findings emphasize the protective roles of delayed
+weaning and normal birthweight, offering valuable insights for pediatric
+health strategies. Future works could be carried out to refine these
+models with additional covariates or flexible approaches to better
+address late-event dynamics.
+
+\hypertarget{contribution}{%
+\section{Contribution}\label{contribution}}
+
+All three of us searched for and decided to choose the dataset jointly.
+Every member of the group tried to discuss, contribute and cover up
+works on every topic as much equitably as possible throughout the
+project but major contributions regarding the work, coding and writing
+the report can be depicted as follows.
+
+\textbf{Shreya} : Cumulative hazard estimates, Testing of hypothesis
+
+\textbf{Rhitankar} : Kaplan-Meier survival estimates, AFT modelling
+
+\textbf{Subhrangsu} : Exploratory Data Analysis, Cox PH model
+
+P.S. Images and tables have been added within the content for ease of
+access. The written content fits within the 4-10 pages limit as
+instructed, once the images, tables, index and contribution portions are
+excluded.
+
+\end{document}
